@@ -1,0 +1,88 @@
+# ============================================================
+# WordPress Hardening & Bot Protection Snippet
+# Include inside WordPress server blocks
+# ============================================================
+
+# 1. Block access to hidden files and sensitive directories
+location ~* /\.(?!well-known/) {
+    deny all;
+    access_log off;
+    log_not_found off;
+    return 444;
+}
+
+# 2. Block sensitive files (wp-config, readme, license, sql dumps, env)
+location ~* (wp-config\.php|readme\.html|license\.txt|\.sql|\.env|\.bak|\.old)$ {
+    deny all;
+    access_log off;
+    log_not_found off;
+    return 444;
+}
+
+# 3. Prevent direct PHP execution in uploads & wp-admin/images
+location ~* /(wp-content/uploads|wp-admin/images)/.*\.php$ {
+    deny all;
+    access_log off;
+    log_not_found off;
+    return 444;
+}
+
+# 4. Drop bad / aggressive bot scrapers
+if ($is_bad_bot = 1) {
+    return 444;
+}
+
+# 4b. Block author scanning / user enumeration (?author=1)
+if ($query_string ~* "author=([0-9]+)") {
+    return 444;
+}
+
+# 5. Rate-limit wp-login.php against brute-force attacks + Referer check for POST
+location = /wp-login.php {
+    if ($is_bad_bot = 1) {
+        return 444;
+    }
+
+    set $block_login "";
+    if ($request_method = POST) {
+        set $block_login "P";
+    }
+    if ($http_referer = "") {
+        set $block_login "${block_login}N";
+    }
+    if ($block_login = "PN") {
+        return 444;
+    }
+
+    limit_req zone=wp_login burst=3 nodelay;
+    limit_req_status 429;
+
+    include fastcgi_params;
+    fastcgi_split_path_info ^(.+\.php)(/.+)$;
+    fastcgi_pass php83:9000;
+    fastcgi_index index.php;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    fastcgi_param PATH_INFO $fastcgi_path_info;
+}
+
+# 6. Protect wp-comments-post.php against spam bots
+location = /wp-comments-post.php {
+    if ($http_user_agent = "") {
+        return 444;
+    }
+
+    valid_referers server_names;
+    if ($invalid_referer) {
+        return 444;
+    }
+
+    limit_req zone=wp_comments burst=2 nodelay;
+    limit_req_status 429;
+
+    include fastcgi_params;
+    fastcgi_split_path_info ^(.+\.php)(/.+)$;
+    fastcgi_pass php83:9000;
+    fastcgi_index index.php;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    fastcgi_param PATH_INFO $fastcgi_path_info;
+}

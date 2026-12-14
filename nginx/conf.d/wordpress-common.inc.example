@@ -1,0 +1,9 @@
+# WordPress security & optimization snippet
+include /etc/nginx/conf.d/security-headers.inc;
+
+location = /xmlrpc.php {
+    deny all;
+    access_log off;
+    log_not_found off;
+    return 403;
+}

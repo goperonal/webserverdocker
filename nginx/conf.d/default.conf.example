@@ -1,0 +1,28 @@
+# Default fallback server: ACME challenge, health check, and drop unknown hosts
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    location /.well-known/acme-challenge/ {
+        root /var/certbot/www;
+    }
+
+    location = /health {
+        access_log off;
+        return 200 "OK\n";
+    }
+
+    location / {
+        return 444;
+    }
+}
+
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+
+    ssl_reject_handshake on;
+}

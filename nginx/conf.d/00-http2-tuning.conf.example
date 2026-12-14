@@ -1,0 +1,2 @@
+# HTTP/2 concurrent streams tuning for asset-heavy web apps (e.g., n8n, SPAs)
+http2_max_concurrent_streams 1024;

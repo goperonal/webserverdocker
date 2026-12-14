@@ -1,0 +1,14 @@
+# Reverse Proxy Microcache Configuration (e.g., Next.js / Headless CMS)
+# Copy to 07-proxy-cache.conf and customize cache zones per app.
+
+proxy_cache_path /var/cache/nginx/proxy_app1 levels=1:2 keys_zone=PROXY_APP1:50m inactive=10m max_size=500m use_temp_path=off;
+
+# Bypass cache for authenticated admin or preview/draft cookies
+map $http_cookie $app_skip_cache {
+    default 0;
+    ~*session_token 1;
+    ~*__prerender_bypass 1;
+}
+
+# Rate limit zone for admin / auth login endpoints (5 req/min per IP)
+limit_req_zone $binary_remote_addr zone=app_login:10m rate=5r/m;

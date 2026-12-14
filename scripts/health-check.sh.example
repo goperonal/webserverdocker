@@ -1,0 +1,19 @@
+#!/bin/bash
+# ==============================================================================
+# Example HTTP Health-Check Script
+# Copy to scripts/health-check.sh and customize TARGET_URL for your deployment.
+# ==============================================================================
+set -euo pipefail
+
+TARGET_URL="${1:-https://example.com/health}"
+TIMEOUT_SEC=10
+
+HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time "$TIMEOUT_SEC" "$TARGET_URL" || echo "000")
+
+if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 400 ]; then
+    echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] OK ($HTTP_CODE) $TARGET_URL"
+    exit 0
+else
+    echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] FAIL ($HTTP_CODE) $TARGET_URL" >&2
+    exit 1
+fi

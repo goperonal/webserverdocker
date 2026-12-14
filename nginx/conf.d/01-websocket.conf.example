@@ -1,0 +1,5 @@
+# Dynamic connection upgrade for WebSockets
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ""      "";
+}

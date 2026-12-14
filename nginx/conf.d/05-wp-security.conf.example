@@ -1,0 +1,10 @@
+# ============================================================
+# WordPress Specific Security Zones & Rate Limits
+# Requires 04-bot-classification.conf
+# ============================================================
+
+# Rate limit for WordPress login (brute-force defense: 5 req/min per IP)
+limit_req_zone $wp_rate_limit_key zone=wp_login:10m rate=5r/m;
+
+# Rate limit for WordPress comment submission (anti-spam: 2 req/min per IP)
+limit_req_zone $wp_rate_limit_key zone=wp_comments:10m rate=2r/m;

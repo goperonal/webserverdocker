@@ -1,0 +1,130 @@
+# ==============================================================================
+# Git Ignore - Docker Web Server Stack
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Environment Variables & Secret Credentials
+# ------------------------------------------------------------------------------
+**/.env*
+*.env*
+!**/.env.example
+!**/.env.*.example
+!**/.env.template
+
+# Private keys, certificates, secrets
+*.key
+*.pem
+*.crt
+*.csr
+*.p12
+*.pfx
+*.keystore
+id_rsa*
+id_ed25519*
+
+# ------------------------------------------------------------------------------
+# 2. SSL Certificates & Let's Encrypt Storage
+# ------------------------------------------------------------------------------
+nginx/letsencrypt/
+certbot/certs/
+certbot/www/
+ssl/
+certs/
+
+# ------------------------------------------------------------------------------
+# 3. Live Configurations (Ignore real configs, keep sanitized *.example templates)
+# ------------------------------------------------------------------------------
+nginx/sites/*
+!nginx/sites/.gitkeep
+!nginx/sites/*.sample
+!nginx/sites/*.example
+
+nginx/sites-archive/
+nginx/examples/
+
+nginx/conf.d/*.conf
+nginx/conf.d/*.inc
+!nginx/conf.d/*.example
+
+mysql/conf.d/*.cnf
+!mysql/conf.d/*.example
+
+scripts/*.sh
+!scripts/*.example
+
+ARCHIVED_PROJECTS.md
+
+# ------------------------------------------------------------------------------
+# 4. Persistent Volumes, Databases & Storage
+# ------------------------------------------------------------------------------
+mysql/data/
+postgres/
+**/postgres_data/
+**/redis_data/
+
+# General database files (SQLite, Redis, dumps)
+*.db
+*.db-*
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.rdb
+*.sql
+*.sql.gz
+
+# ------------------------------------------------------------------------------
+# 5. Logs, Run-states & Sockets
+# ------------------------------------------------------------------------------
+*.log
+*.log.*
+logs/
+**/logs/
+*.pid
+*.sock
+*.lock
+
+# ------------------------------------------------------------------------------
+# 6. Backups & Archives
+# ------------------------------------------------------------------------------
+*.bak
+*.bak-*
+*.backup
+*.backup-*
+*.tmp
+*.temp
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+backups/
+**/backups/
+migration-backups/
+
+# ------------------------------------------------------------------------------
+# 7. Python, Node & Build Artifacts
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+node_modules/
+.npm/
+.pnpm-store/
+
+# ------------------------------------------------------------------------------
+# 8. OS & IDE Metadata
+# ------------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace

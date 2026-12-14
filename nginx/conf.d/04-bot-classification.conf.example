@@ -1,0 +1,84 @@
+# ============================================================
+# 04-bot-classification.conf
+# Bot & Crawler Classification Map
+# ============================================================
+
+map $http_user_agent $is_good_bot {
+    default 0;
+    # Search Engine Indexers
+    ~*Googlebot 1;
+    ~*Google-InspectionTool 1;
+    ~*FeedFetcher-Google 1;
+    ~*GoogleOther 1;
+    ~*bingbot 1;
+    ~*BingPreview 1;
+    ~*msnbot 1;
+    ~*DuckDuckBot 1;
+    ~*Slurp 1;
+    ~*YandexBot 1;
+    # Social Media Link Previews
+    ~*WhatsApp 1;
+    ~*facebookexternalhit 1;
+    ~*Facebot 1;
+    ~*meta-externalagent 1;
+    ~*TelegramBot 1;
+    ~*Twitterbot 1;
+    ~*LinkedInBot 1;
+    ~*Discordbot 1;
+    # RSS & Feed Aggregators
+    ~*Feedly 1;
+    ~*Feedbin 1;
+    ~*Inoreader 1;
+    ~*NewsBlur 1;
+    # AI Search Indexers
+    ~*OAI-SearchBot 1;
+    ~*Claude-SearchBot 1;
+    ~*PerplexityBot 1;
+    # Uptime & Health Monitoring
+    ~*UptimeRobot 1;
+    ~*StatusCake 1;
+    ~*BetterUptime 1;
+}
+
+map $http_user_agent $is_bad_bot {
+    default 0;
+    # Generic & Empty User-Agents
+    "" 1;
+    "^Mozilla/5\.0$" 1;
+    ~*curl 1;
+    ~*wget 1;
+    ~*nikto 1;
+    ~*sqlmap 1;
+    ~*nmap 1;
+    ~*scan 1;
+    # Aggressive SEO / Scraping Crawlers
+    ~*SemrushBot 1;
+    ~*DotBot 1;
+    ~*MJ12bot 1;
+    ~*DataForSeoBot 1;
+    ~*BLEXBot 1;
+    ~*SeznamBot 1;
+    ~*serpstatbot 1;
+    ~*ZoominfoBot 1;
+    ~*PetalBot 1;
+    ~*Bytespider 1;
+    ~*CCBot 1;
+    ~*Amazonbot 1;
+    ~*ClaudeBot 1;
+    ~*GPTBot 1;
+    # Automated Script Clients
+    ~*Scrapy 1;
+    ~*libwww-perl 1;
+    ~*python 1;
+    ~*Go-http-client 1;
+    ~*HttpClient 1;
+    ~*zmeu 1;
+    ~*EmailCollector 1;
+    ~*harvest 1;
+}
+
+# Good bots bypass rate limiting; regular clients are keyed by IP
+map $is_good_bot $wp_rate_limit_key {
+    1 "";
+    0 $binary_remote_addr;
+}
